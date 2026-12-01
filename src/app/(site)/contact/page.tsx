@@ -61,8 +61,9 @@ export default async function ContactPage() {
                 href={`https://wa.me/${waNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-block font-light text-ink/70 hover:text-petrol-600"
+                className="label-caps mt-4 inline-flex min-h-12 items-center justify-center gap-2 bg-ink px-6 py-3 text-stone transition hover:bg-charcoal-light"
               >
+                <Icon name="chat" className="text-base" />
                 Chat with us on WhatsApp
               </a>
             </div>
