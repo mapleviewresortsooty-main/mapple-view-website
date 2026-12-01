@@ -416,7 +416,7 @@ export const BookingModel = {
     await ensureMigrated();
     const [row] = (await sql.query(
       `SELECT
-         COUNT(*)::int as total,
+         COUNT(*) FILTER (WHERE status IN ('payment_claimed','confirmed'))::int as total,
          COUNT(*) FILTER (WHERE status = 'confirmed')::int as confirmed,
          COUNT(*) FILTER (WHERE status = 'payment_claimed'
             OR (status = 'pending' AND created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes'))::int as pending,
@@ -458,6 +458,8 @@ export const BookingModel = {
       `SELECT * FROM bookings
        WHERE ($1::text IS NULL OR check_in >= $1)
          AND ($2::text IS NULL OR check_in <= $2)
+         AND (status != 'pending'
+              OR created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes')
        ORDER BY check_in DESC`,
       [filters?.from ?? null, filters?.to ?? null]
     )) as Booking[];
