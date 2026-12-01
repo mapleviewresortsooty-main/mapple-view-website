@@ -1,6 +1,33 @@
 import { sql, ensureMigrated } from "@/lib/db";
 import type { Room, Booking, Settings, BookingStatus } from "@/lib/types";
 
+/**
+ * Minutes a `pending` booking holds its dates while the guest pays.
+ * Expiry is lazy — evaluated inside every availability query, so no
+ * cron is needed. `payment_claimed` means the guest says they paid, so
+ * it never expires; only an admin can clear it.
+ */
+export const PENDING_HOLD_MINUTES = 15;
+
+/**
+ * SQL predicate for bookings that currently occupy dates:
+ * anything not cancelled, except stale pending holds.
+ */
+const BLOCKING_PREDICATE = `status != 'cancelled'
+  AND (status != 'pending'
+       OR created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes')`;
+
+/** Same rule as BLOCKING_PREDICATE, evaluated in JS for display. */
+export function isPendingExpired(
+  booking: Pick<Booking, "status" | "created_at">
+): boolean {
+  return (
+    booking.status === "pending" &&
+    Date.now() - new Date(booking.created_at).getTime() >
+      PENDING_HOLD_MINUTES * 60_000
+  );
+}
+
 type RoomRow = Omit<Room, "images" | "amenities"> & {
   images: string;
   amenities: string;
@@ -172,7 +199,7 @@ export const RoomModel = {
     await ensureMigrated();
     const conflicts = (await sql.query(
       `SELECT id FROM bookings
-       WHERE room_id = $1 AND status != 'cancelled'
+       WHERE room_id = $1 AND ${BLOCKING_PREDICATE}
          AND check_in < $3 AND check_out > $2
          AND ($4::text IS NULL OR id != $4)`,
       [roomId, checkIn, checkOut, excludeBookingId ?? null]
@@ -222,7 +249,7 @@ export const BookingModel = {
     return (await sql.query(
       `SELECT id, room_id, guest_name, check_in, check_out, status, source, total_amount
        FROM bookings
-       WHERE status != 'cancelled'
+       WHERE ${BLOCKING_PREDICATE}
          AND check_in < $2 AND check_out > $1
        ORDER BY check_in ASC`,
       [from, to]
@@ -258,7 +285,7 @@ export const BookingModel = {
     if (roomId) {
       return (await sql.query(
         `SELECT * FROM bookings
-         WHERE room_id = $1 AND status != 'cancelled'
+         WHERE room_id = $1 AND ${BLOCKING_PREDICATE}
            AND check_in < $3 AND check_out > $2
          ORDER BY check_in ASC`,
         [roomId, from, to]
@@ -274,7 +301,7 @@ export const BookingModel = {
     }
     return (await sql.query(
       `SELECT * FROM bookings
-       WHERE status != 'cancelled'
+       WHERE ${BLOCKING_PREDICATE}
          AND check_in < $2 AND check_out > $1
        ORDER BY check_in ASC`,
       [from, to]
@@ -347,7 +374,8 @@ export const BookingModel = {
     const [row] = (await sql.query(
       `SELECT
          COUNT(*)::int as total,
-         COUNT(*) FILTER (WHERE status IN ('pending','payment_claimed'))::int as pending,
+         COUNT(*) FILTER (WHERE status = 'payment_claimed'
+            OR (status = 'pending' AND created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes'))::int as pending,
          COUNT(*) FILTER (WHERE status = 'confirmed')::int as confirmed,
          COALESCE(SUM(total_amount) FILTER (WHERE status = 'confirmed'), 0)::int as revenue
        FROM bookings`
@@ -371,7 +399,8 @@ export const BookingModel = {
       `SELECT
          COUNT(*)::int as total,
          COUNT(*) FILTER (WHERE status = 'confirmed')::int as confirmed,
-         COUNT(*) FILTER (WHERE status IN ('pending','payment_claimed'))::int as pending,
+         COUNT(*) FILTER (WHERE status = 'payment_claimed'
+            OR (status = 'pending' AND created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes'))::int as pending,
          COUNT(*) FILTER (WHERE status = 'cancelled')::int as cancelled,
          COALESCE(SUM(total_amount) FILTER (WHERE status = 'confirmed'), 0)::int as revenue
        FROM bookings

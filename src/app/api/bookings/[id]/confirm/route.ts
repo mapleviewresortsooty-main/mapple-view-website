@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BookingModel, RoomModel, SettingsModel } from "@/lib/models";
+import { BookingModel, RoomModel, SettingsModel, isPendingExpired } from "@/lib/models";
 import { confirmBookingSchema } from "@/lib/validation";
 import {
   buildBookingMessage,
@@ -21,6 +21,26 @@ export async function POST(
       { error: "This booking can no longer be modified" },
       { status: 400 }
     );
+  }
+
+  // A stale pending hold no longer blocks the room — if another guest
+  // took the dates meanwhile, don't accept the payment claim.
+  if (isPendingExpired(booking)) {
+    const stillFree = await RoomModel.isAvailable(
+      booking.room_id,
+      booking.check_in,
+      booking.check_out,
+      booking.id
+    );
+    if (!stillFree) {
+      return NextResponse.json(
+        {
+          error:
+            "Those dates were just booked by another guest. Please don't pay — contact us and we'll sort it out.",
+        },
+        { status: 409 }
+      );
+    }
   }
 
   const body = await request.json().catch(() => ({}));

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { BookingModel, RoomModel } from "@/lib/models";
+import { BookingModel, RoomModel, isPendingExpired } from "@/lib/models";
 import { formatInr, formatDate } from "@/lib/format";
 import StatusBadge from "@/components/admin/StatusBadge";
 import BookingStatusControl from "@/components/admin/BookingStatusControl";
@@ -20,6 +20,13 @@ export default async function AdminBookingDetailPage({
         </h1>
         <StatusBadge status={booking.status} />
       </div>
+
+      {isPendingExpired(booking) && (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          This pending hold has expired — the dates are no longer blocked.
+          Confirm it if the guest paid, or cancel it to remove it.
+        </p>
+      )}
 
       <div className="mt-6 rounded-2xl border border-petrol-100 bg-white p-6 shadow-sm">
         <h2 className="font-sans text-lg font-semibold text-ink">
