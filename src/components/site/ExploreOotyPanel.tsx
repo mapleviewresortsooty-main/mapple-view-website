@@ -32,6 +32,9 @@ export default function ExploreOotyPanel({ images }: { images: string[] }) {
                   className={`text-lg ${isActive ? "text-petrol-500" : "text-petrol-300"}`}
                 />
                 <span className="text-sm font-medium">{a.title}</span>
+                <span className="label-caps text-[10px] text-petrol-400">
+                  {a.proximity}
+                </span>
               </button>
             );
           })}
@@ -55,7 +58,14 @@ export default function ExploreOotyPanel({ images }: { images: string[] }) {
                 name={a.icon}
                 className={`text-xl ${isActive ? "text-petrol-500" : "text-petrol-300"}`}
               />
-              <span className="font-display text-base font-medium">{a.title}</span>
+              <span className="flex-1 font-display text-base font-medium">{a.title}</span>
+              <span
+                className={`label-caps text-xs ${
+                  isActive ? "text-petrol-500" : "text-petrol-300"
+                }`}
+              >
+                {a.proximity}
+              </span>
             </button>
           );
         })}
@@ -79,8 +89,7 @@ export default function ExploreOotyPanel({ images }: { images: string[] }) {
         ))}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/35 to-transparent" />
         <div className="relative flex h-full min-h-[320px] flex-col justify-end p-6 sm:min-h-[400px] sm:p-8 lg:p-10">
-          <span className="label-caps text-petrol-300">{current.proximity}</span>
-          <h3 className="mt-3 font-display text-2xl font-normal text-stone sm:text-3xl">
+          <h3 className="font-display text-2xl font-normal text-stone sm:text-3xl">
             {current.title}
           </h3>
           <p className="mt-3 max-w-lg text-sm font-normal leading-relaxed text-stone/85">
