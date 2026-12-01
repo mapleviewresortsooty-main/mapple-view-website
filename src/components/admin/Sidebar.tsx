@@ -133,7 +133,7 @@ export default function Sidebar({ username }: { username: string }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col border-r border-charcoal-light bg-charcoal text-stone transition-transform duration-200 ease-out md:static md:z-auto md:h-screen md:w-64 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col border-r border-charcoal-light bg-charcoal text-stone transition-transform duration-200 ease-out md:sticky md:top-0 md:z-auto md:h-screen md:w-64 md:translate-x-0 md:self-start md:overflow-y-auto md:shrink-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
