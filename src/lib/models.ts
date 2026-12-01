@@ -222,9 +222,28 @@ export const BookingModel = {
   async recent(limit = 6): Promise<Booking[]> {
     await ensureMigrated();
     return (await sql.query(
-      "SELECT * FROM bookings ORDER BY created_at DESC LIMIT $1",
+      `SELECT * FROM bookings WHERE status != 'pending'
+       ORDER BY created_at DESC LIMIT $1`,
       [limit]
     )) as Booking[];
+  },
+  /**
+   * Abandoned checkouts: pending bookings whose 15-minute hold has
+   * expired. They no longer block dates but remain as leads — guest
+   * name + phone for follow-up.
+   */
+  async abandoned(
+    limit = 10
+  ): Promise<(Booking & { room_name?: string | null })[]> {
+    await ensureMigrated();
+    return (await sql.query(
+      `SELECT b.*, r.name AS room_name
+       FROM bookings b LEFT JOIN rooms r ON r.id = b.room_id
+       WHERE b.status = 'pending'
+         AND b.created_at <= now() - interval '${PENDING_HOLD_MINUTES} minutes'
+       ORDER BY b.created_at DESC LIMIT $1`,
+      [limit]
+    )) as (Booking & { room_name?: string | null })[];
   },
   async byId(id: string): Promise<Booking | undefined> {
     await ensureMigrated();
@@ -373,7 +392,7 @@ export const BookingModel = {
     await ensureMigrated();
     const [row] = (await sql.query(
       `SELECT
-         COUNT(*)::int as total,
+         COUNT(*) FILTER (WHERE status IN ('payment_claimed','confirmed'))::int as total,
          COUNT(*) FILTER (WHERE status = 'payment_claimed'
             OR (status = 'pending' AND created_at > now() - interval '${PENDING_HOLD_MINUTES} minutes'))::int as pending,
          COUNT(*) FILTER (WHERE status = 'confirmed')::int as confirmed,

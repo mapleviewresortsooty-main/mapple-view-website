@@ -4,11 +4,13 @@ import { formatInr, formatDate } from "@/lib/format";
 import StatusBadge from "@/components/admin/StatusBadge";
 
 export default async function AdminDashboardPage() {
-  const [stats, recentBookings, rooms] = await Promise.all([
-    BookingModel.stats(),
-    BookingModel.recent(6),
-    RoomModel.idNames(),
-  ]);
+  const [stats, recentBookings, abandonedBookings, rooms] =
+    await Promise.all([
+      BookingModel.stats(),
+      BookingModel.recent(6),
+      BookingModel.abandoned(10),
+      RoomModel.idNames(),
+    ]);
   const roomMap = new Map(rooms.map((r) => [r.id, r]));
 
   const cards = [
@@ -94,6 +96,69 @@ export default async function AdminDashboardPage() {
           </div>
         )}
       </div>
+
+      {abandonedBookings.length > 0 && (
+        <div className="mt-8 rounded-2xl border border-petrol-100 bg-white shadow-sm">
+          <div className="border-b border-petrol-100 px-6 py-4">
+            <h2 className="font-sans text-lg font-semibold text-ink">
+              Abandoned Bookings
+            </h2>
+            <p className="mt-0.5 text-xs text-ink/50">
+              Started checkout but never claimed payment — their dates are
+              free again. Reach out if they still need the room.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-petrol-100 text-xs uppercase text-ink/50">
+                  <th className="px-6 py-3 font-medium">Guest</th>
+                  <th className="px-6 py-3 font-medium">Phone</th>
+                  <th className="px-6 py-3 font-medium">Room</th>
+                  <th className="px-6 py-3 font-medium">Dates</th>
+                  <th className="px-6 py-3 font-medium">Amount</th>
+                  <th className="px-6 py-3 font-medium">Abandoned</th>
+                </tr>
+              </thead>
+              <tbody>
+                {abandonedBookings.map((b) => (
+                  <tr key={b.id} className="border-b border-petrol-50 last:border-0">
+                    <td className="px-6 py-3">
+                      <Link href={`/admin/bookings/${b.id}`} className="font-medium text-ink hover:underline">
+                        {b.guest_name}
+                      </Link>
+                    </td>
+                    <td className="px-6 py-3 text-ink/70">
+                      {b.guest_phone ? (
+                        <a
+                          href={`tel:${b.guest_phone}`}
+                          className="font-medium text-petrol-600 hover:underline"
+                        >
+                          {b.guest_phone}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-6 py-3 text-ink/70">
+                      {b.room_name || roomMap.get(b.room_id)?.name || "—"}
+                    </td>
+                    <td className="px-6 py-3 text-ink/70">
+                      {formatDate(b.check_in)} → {formatDate(b.check_out)}
+                    </td>
+                    <td className="px-6 py-3 text-ink/70">
+                      {formatInr(b.total_amount)}
+                    </td>
+                    <td className="px-6 py-3 text-ink/70">
+                      {formatDate(b.created_at)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
