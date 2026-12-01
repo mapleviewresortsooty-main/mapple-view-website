@@ -58,9 +58,9 @@ export default function ExploreOotyPanel({ images }: { images: string[] }) {
                 name={a.icon}
                 className={`text-xl ${isActive ? "text-petrol-500" : "text-petrol-300"}`}
               />
-              <span className="flex-1 font-display text-base font-medium">{a.title}</span>
+              <span className="min-w-0 flex-1 truncate whitespace-nowrap font-display text-base font-medium">{a.title}</span>
               <span
-                className={`label-caps text-xs ${
+                className={`label-caps shrink-0 text-xs ${
                   isActive ? "text-petrol-500" : "text-petrol-300"
                 }`}
               >
