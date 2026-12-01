@@ -13,7 +13,12 @@ export async function POST(request: NextRequest) {
   const parsed = createBookingSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", issues: parsed.error.flatten() },
+      {
+        error:
+          parsed.error.issues[0]?.message ??
+          "Please check the form and try again",
+        issues: parsed.error.flatten(),
+      },
       { status: 400 }
     );
   }

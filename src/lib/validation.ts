@@ -3,14 +3,32 @@ import { z } from "zod";
 export const createBookingSchema = z
   .object({
     roomId: z.string().min(1),
-    guestName: z.string().trim().min(2, "Name is required"),
+    guestName: z
+      .string()
+      .trim()
+      .min(1, "Please enter your name")
+      .min(2, "Please enter your full name (at least 2 characters)"),
     guestPhone: z
       .string()
       .trim()
-      .min(7, "A valid phone number is required")
-      .max(20),
+      .min(1, "Please enter your phone number")
+      .regex(
+        /^\+?[0-9][0-9\s-]*$/,
+        "Phone number can only contain digits, spaces, hyphens and a leading +"
+      )
+      .refine((v) => v.replace(/\D/g, "").length >= 7, {
+        message: "Please enter a valid phone number (at least 7 digits)",
+      })
+      .refine((v) => v.replace(/\D/g, "").length <= 15, {
+        message: "That phone number looks too long — please check it",
+      }),
     guestEmail: z
-      .union([z.string().trim().email(), z.literal("")])
+      .string()
+      .trim()
+      .refine(
+        (v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+        "Please enter a valid email address, or leave it blank"
+      )
       .optional()
       .default(""),
     checkIn: z.string().min(1, "Check-in date is required"),
