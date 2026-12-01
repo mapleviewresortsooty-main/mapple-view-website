@@ -6,6 +6,7 @@ import Image from "next/image";
 import type { Room } from "@/lib/types";
 import Icon from "@/components/ui/Icon";
 import { stockRoomImage } from "@/lib/stockImages";
+import RoomCardGallery from "@/components/site/RoomCardGallery";
 
 export default function RoomShowcase({
   rooms,
@@ -64,15 +65,13 @@ export default function RoomShowcase({
               key={room.id}
               className="group flex w-full shrink-0 flex-col bg-stone-dark/40 transition hover:shadow-lg sm:w-[46%] sm:snap-start lg:w-[calc(33.333%-1rem)]"
             >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-petrol-100">
-              <Image
-                src={room.images[0] || stockRoomImage(i)}
-                alt={room.name}
-                fill
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 46vw, 100vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
+            <div className="relative">
+              <RoomCardGallery
+                images={room.images.length ? room.images : [stockRoomImage(i)]}
+                name={room.name}
+                mode="fade"
               />
-              <div className="label-caps absolute left-0 top-0 bg-charcoal/85 px-3 py-1.5 text-stone backdrop-blur-sm">
+              <div className="label-caps absolute left-0 top-0 z-10 bg-charcoal/85 px-3 py-1.5 text-stone backdrop-blur-sm">
                 Up to {room.max_guests} guests
               </div>
             </div>

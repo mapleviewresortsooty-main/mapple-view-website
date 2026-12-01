@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Room } from "@/lib/types";
 import { stockRoomImage } from "@/lib/stockImages";
+import RoomCardGallery from "@/components/site/RoomCardGallery";
 
 export default function RoomCard({
   room,
@@ -16,7 +16,7 @@ export default function RoomCard({
   unavailableReason?: "dates" | "guest_limit" | null;
   href?: string;
 }) {
-  const image = room.images[0] || stockRoomImage(index);
+  const images = room.images.length ? room.images : [stockRoomImage(index)];
   const link = href ?? `/rooms/${room.slug}`;
 
   return (
@@ -25,16 +25,10 @@ export default function RoomCard({
         !available ? "opacity-80" : ""
       }`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-petrol-100">
-        <Image
-          src={image}
-          alt={room.name}
-          fill
-          sizes="(min-width: 768px) 33vw, 100vw"
-          className="object-cover transition duration-500 group-hover:scale-105"
-        />
+      <div className="relative">
+        <RoomCardGallery images={images} name={room.name} />
         {!available && (
-          <div className="label-caps absolute right-0 top-0 bg-red-700/90 px-3 py-1.5 text-stone">
+          <div className="label-caps absolute right-0 top-0 z-10 bg-red-700/90 px-3 py-1.5 text-stone">
             {unavailableReason === "guest_limit" ? "Too few beds" : "Unavailable"}
           </div>
         )}
