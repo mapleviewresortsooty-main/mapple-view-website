@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RoomModel } from "@/lib/models";
+import { getSiteSettings } from "@/lib/site-data";
 import BookingForm from "@/components/site/BookingForm";
 import RoomGallery from "@/components/site/RoomGallery";
 import { stockRoomImage } from "@/lib/stockImages";
@@ -19,7 +20,10 @@ export default async function RoomDetailPage({
 }: PageProps<"/rooms/[slug]">) {
   const { slug } = await params;
   const sp = await searchParams;
-  const room = await RoomModel.bySlug(slug);
+  const [room, settings] = await Promise.all([
+    RoomModel.bySlug(slug),
+    getSiteSettings(),
+  ]);
   if (!room || !room.is_active) {
     notFound();
   }
@@ -97,6 +101,7 @@ export default async function RoomDetailPage({
               initialCheckIn={checkIn}
               initialCheckOut={checkOut}
               initialGuests={guests}
+              whatsappNumber={settings.whatsapp_owner_number || "919787306274"}
             />
           </div>
         </div>

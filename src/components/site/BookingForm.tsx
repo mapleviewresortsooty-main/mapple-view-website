@@ -7,17 +7,20 @@ import { formatInr } from "@/lib/format";
 import { stayQuote } from "@/lib/pricing";
 import type { Room } from "@/lib/types";
 import DateField from "@/components/ui/DateField";
+import Icon from "@/components/ui/Icon";
 
 export default function BookingForm({
   room,
   initialCheckIn,
   initialCheckOut,
   initialGuests,
+  whatsappNumber,
 }: {
   room: Room;
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: number;
+  whatsappNumber?: string;
 }) {
   const router = useRouter();
   const today = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
@@ -80,16 +83,79 @@ export default function BookingForm({
     return days.some((d) => bookedNights.has(format(d, "yyyy-MM-dd")));
   }, [checkIn, checkOut, nights, bookedNights]);
 
+  // Returns the first problem with the booking details, or null if the
+  // form is good to submit — shared by the pay-online and WhatsApp paths.
+  function validateDetails(): string | null {
+    if (nights < 1) {
+      return "Check-out date must be after check-in date.";
+    }
+    if (rangeConflict) {
+      return "Those dates are not available for this room. Please choose different dates.";
+    }
+    const name = guestName.trim();
+    const phone = guestPhone.trim();
+    const phoneDigits = phone.replace(/\D/g, "");
+    const email = guestEmail.trim();
+    if (!name) return "Please enter your name.";
+    if (name.length < 2) {
+      return "Please enter your full name (at least 2 characters).";
+    }
+    if (!phone) return "Please enter your phone number.";
+    if (!/^\+?[0-9][0-9\s-]*$/.test(phone)) {
+      return "Phone number can only contain digits, spaces, hyphens and a leading +.";
+    }
+    if (phoneDigits.length < 7) {
+      return "Please enter a valid phone number (at least 7 digits).";
+    }
+    if (phoneDigits.length > 15) {
+      return "That phone number looks too long — please check it.";
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return "Please enter a valid email address, or leave it blank.";
+    }
+    return null;
+  }
+
+  // WhatsApp bookings go straight to the owner as a request — no booking
+  // row is created, so nothing is held until they confirm by reply.
+  function handleWhatsApp() {
+    setError(null);
+    const problem = validateDetails();
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    const digits = whatsappNumber?.replace(/\D/g, "") ?? "";
+    const target = digits.length === 10 ? `91${digits}` : digits;
+    const lines = [
+      "Hi! I'd like to request a booking at Mapple View Resort.",
+      "",
+      `Room: ${room.name}`,
+      `Check-in: ${format(parseISO(checkIn), "EEE, dd MMM yyyy")}`,
+      `Check-out: ${format(parseISO(checkOut), "EEE, dd MMM yyyy")}`,
+      `Nights: ${nights}`,
+      `Guests: ${guests}`,
+      `Total: ${formatInr(total)}`,
+      "",
+      `Name: ${guestName.trim()}`,
+      `Phone: ${guestPhone.trim()}`,
+    ];
+    if (guestEmail.trim()) lines.push(`Email: ${guestEmail.trim()}`);
+    if (notes.trim()) lines.push(`Special requests: ${notes.trim()}`);
+    window.open(
+      `https://wa.me/${target}?text=${encodeURIComponent(lines.join("\n"))}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (nights < 1) {
-      setError("Check-out date must be after check-in date.");
-      return;
-    }
-    if (rangeConflict) {
-      setError("Those dates are not available for this room. Please choose different dates.");
+    const problem = validateDetails();
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -276,15 +342,28 @@ export default function BookingForm({
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting || nights < 1 || rangeConflict}
-        className="mt-6 min-h-12 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-stone transition hover:bg-charcoal-light disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {submitting ? "Processing..." : "Continue to Payment"}
-      </button>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={submitting || nights < 1 || rangeConflict}
+          className="min-h-12 flex-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-stone transition hover:bg-charcoal-light disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? "Processing..." : "Continue to Payment"}
+        </button>
+        {whatsappNumber && (
+          <button
+            type="button"
+            onClick={handleWhatsApp}
+            disabled={submitting || nights < 1 || rangeConflict}
+            className="label-caps inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-ink transition hover:bg-petrol-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Icon name="chat" className="text-base" />
+            Enquire on WhatsApp
+          </button>
+        )}
+      </div>
       <p className="mt-3 text-center text-xs text-ink/50">
-        You&apos;ll pay securely via UPI on the next step.
+        Pay securely via UPI on the next step, or send a booking request on WhatsApp.
       </p>
     </form>
   );
