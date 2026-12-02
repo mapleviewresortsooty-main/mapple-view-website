@@ -25,9 +25,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mapple View Resort",
+  title: "Maple View Resort",
   description:
-    "Mapple View Resort: a peaceful mountain retreat with breathtaking views, comfortable rooms, and warm hospitality. Book your stay today.",
+    "Maple View Resort: a peaceful mountain retreat with breathtaking views, comfortable rooms, and warm hospitality. Book your stay today.",
 };
 
 export const viewport = {

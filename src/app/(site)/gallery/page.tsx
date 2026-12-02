@@ -4,7 +4,7 @@ import GalleryGrid, { type GalleryItem } from "@/components/site/GalleryGrid";
 import { getActiveRooms, getSiteImages } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Gallery | Mapple View Resort",
+  title: "Gallery | Maple View Resort",
 };
 
 const CATEGORIES = [
@@ -27,7 +27,7 @@ export default async function GalleryPage() {
       id: `ethos-${i}`,
       category: room ? "rooms" : "spaces",
       src,
-      caption: room ? room.name : "Mapple View Resort",
+      caption: room ? room.name : "Maple View Resort",
     };
   });
 
@@ -39,7 +39,7 @@ export default async function GalleryPage() {
           Gallery
         </h1>
         <p className="mx-auto mt-4 max-w-xl font-light text-ink/70">
-          Rooms and shared spaces around Mapple View, Lovedale.
+          Rooms and shared spaces around Maple View, Lovedale.
         </p>
       </div>
       <div className="mt-12">

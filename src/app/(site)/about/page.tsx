@@ -6,7 +6,7 @@ import SectionLabel from "@/components/site/SectionLabel";
 import LocationSection from "@/components/site/LocationSection";
 import Icon from "@/components/ui/Icon";
 
-export const metadata: Metadata = { title: "About Us | Mapple View Resort" };
+export const metadata: Metadata = { title: "About Us | Maple View Resort" };
 
 const values = [
   {

@@ -3,7 +3,7 @@ import { RoomModel, SettingsModel, SiteImagesModel } from "@/lib/models";
 import { resolveSiteImages, SITE_IMAGE_SECTIONS } from "@/lib/siteImages";
 import SiteImagesManager from "@/components/admin/SiteImagesManager";
 
-export const metadata: Metadata = { title: "Site Images | Mapple View Resort" };
+export const metadata: Metadata = { title: "Site Images | Maple View Resort" };
 
 export default async function AdminImagePage() {
   const [stored, settings, rooms] = await Promise.all([

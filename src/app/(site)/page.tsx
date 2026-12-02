@@ -84,7 +84,7 @@ export default async function HomePage() {
       a: "Please contact us directly for our current cancellation and rescheduling policy.",
     },
     {
-      q: "How do I get to Mapple View Resort?",
+      q: "How do I get to Maple View Resort?",
       a: "We're in Lovedale, on the outskirts of Ooty. See the Location section below for directions, or our About page for a fuller guide on getting here.",
     },
   ];
@@ -283,7 +283,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionLabel index="07" eyebrow="Arrival & Access" />
           <h2 className="mt-5 font-display text-3xl font-normal text-ink sm:text-4xl">
-            Find Mapple View Resort
+            Find Maple View Resort
           </h2>
           <div className="mt-10">
             <LocationSection settings={settings} />

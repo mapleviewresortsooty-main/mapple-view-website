@@ -1,4 +1,4 @@
-# Mapple View Resort
+# Maple View Resort
 
 A resort website with an integrated booking system and a separate admin panel, built with Next.js, TypeScript, Tailwind CSS, deployed to **Cloudflare Workers**, backed by **Neon serverless Postgres** and **Cloudflare R2** (for room images).
 

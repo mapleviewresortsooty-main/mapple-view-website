@@ -206,7 +206,7 @@ export default function RoomShowcase({
                 {whatsappNumber && (
                   <a
                     href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
-                      `Hi, I'd like to enquire about the ${active.name} at Mapple View Resort.`
+                      `Hi, I'd like to enquire about the ${active.name} at Maple View Resort.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

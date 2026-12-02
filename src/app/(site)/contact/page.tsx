@@ -3,7 +3,7 @@ import { getSiteSettings } from "@/lib/site-data";
 import SectionLabel from "@/components/site/SectionLabel";
 import Icon from "@/components/ui/Icon";
 
-export const metadata: Metadata = { title: "Contact Us | Mapple View Resort" };
+export const metadata: Metadata = { title: "Contact Us | Maple View Resort" };
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();

@@ -7,7 +7,7 @@ function normalizePhoneForWa(raw: string) {
 
 export function buildBookingMessage(booking: Booking, room: Room) {
   const lines = [
-    `New Booking Request - Mapple View Resort`,
+    `New Booking Request - Maple View Resort`,
     ``,
     `Room: ${room.name}`,
     `Guest: ${booking.guest_name}`,

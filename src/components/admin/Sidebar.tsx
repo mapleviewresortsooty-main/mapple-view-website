@@ -40,7 +40,7 @@ export default function Sidebar({ username }: { username: string }) {
     <>
       <div className="flex items-start justify-between px-5 py-5 md:px-6 md:py-6">
         <div>
-          <p className="font-sans text-lg font-semibold">Mapple View</p>
+          <p className="font-sans text-lg font-semibold">Maple View</p>
           <p className="text-xs text-stone/50">Admin Panel</p>
         </div>
         <button
@@ -102,7 +102,7 @@ export default function Sidebar({ username }: { username: string }) {
     <>
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-charcoal-light bg-charcoal px-4 py-3 text-stone md:hidden">
         <div className="min-w-0">
-          <p className="truncate font-sans text-base font-semibold">Mapple View</p>
+          <p className="truncate font-sans text-base font-semibold">Maple View</p>
           <p className="text-[10px] text-stone/50">Admin</p>
         </div>
         <button

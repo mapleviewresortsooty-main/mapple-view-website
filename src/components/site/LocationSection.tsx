@@ -14,7 +14,7 @@ export default function LocationSection({ settings }: { settings: Settings }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div className="aspect-[4/3] w-full overflow-hidden bg-petrol-100 lg:aspect-auto lg:h-full">
         <iframe
-          title="Mapple View Resort location map"
+          title="Maple View Resort location map"
           src={mapsEmbedUrl()}
           className="h-full min-h-[320px] w-full border-0"
           loading="lazy"
@@ -23,7 +23,7 @@ export default function LocationSection({ settings }: { settings: Settings }) {
       </div>
       <div className="flex flex-col justify-center gap-6">
         <div>
-          <span className="label-caps text-petrol-500">Mapple View Resort</span>
+          <span className="label-caps text-petrol-500">Maple View Resort</span>
           <h3 className="mt-2 font-display text-lg font-normal leading-snug text-ink sm:text-2xl">
             {settings.address || RESORT_LOCATION.address}
           </h3>

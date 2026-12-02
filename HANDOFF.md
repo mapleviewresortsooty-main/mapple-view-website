@@ -1,11 +1,11 @@
-# Handoff Notes — Mapple View Resort
+# Handoff Notes — Maple View Resort
 
 Read this first in any new session working on this project.
 
 ## What this project is
 
 A resort website with an integrated booking system and a separate admin
-panel, for "Mapple View Resort". Full build complete, including the
+panel, for "Maple View Resort". Full build complete, including the
 Cloudflare/Neon migration described below.
 
 - **Stack**: Next.js 16 (App Router) + TypeScript + Tailwind CSS v4,

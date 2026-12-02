@@ -128,7 +128,7 @@ export default function BookingForm({
     const digits = whatsappNumber?.replace(/\D/g, "") ?? "";
     const target = digits.length === 10 ? `91${digits}` : digits;
     const lines = [
-      "Hi! I'd like to request a booking at Mapple View Resort.",
+      "Hi! I'd like to request a booking at Maple View Resort.",
       "",
       `Room: ${room.name}`,
       `Check-in: ${format(parseISO(checkIn), "EEE, dd MMM yyyy")}`,

@@ -6,7 +6,7 @@ import { getActiveRooms } from "@/lib/site-data";
 import { format, parseISO, isValid } from "date-fns";
 
 export const metadata: Metadata = {
-  title: "Rooms & Suites | Mapple View Resort",
+  title: "Rooms & Suites | Maple View Resort",
 };
 
 function validDate(v: unknown): string | undefined {

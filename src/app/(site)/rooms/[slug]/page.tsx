@@ -11,7 +11,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await params;
   const room = await RoomModel.bySlug(slug);
-  return { title: room ? `${room.name} | Mapple View Resort` : "Room Not Found" };
+  return { title: room ? `${room.name} | Maple View Resort` : "Room Not Found" };
 }
 
 export default async function RoomDetailPage({

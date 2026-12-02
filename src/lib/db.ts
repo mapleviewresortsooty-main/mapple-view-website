@@ -9,12 +9,12 @@ import { RESORT_LOCATION } from "@/lib/location";
 type SqlClient = ReturnType<typeof neon<false, false>>;
 
 declare global {
-  var __mapple_migrated__: Promise<void> | undefined;
-  var __mapple_sql__: SqlClient | undefined;
+  var __maple_migrated__: Promise<void> | undefined;
+  var __maple_sql__: SqlClient | undefined;
 }
 
 /** Bump when runMigration gains new required steps (indexes, columns, etc.). */
-const SCHEMA_VERSION = 18;
+const SCHEMA_VERSION = 19;
 
 // Lazy: Next.js's build-time "collecting page data" step imports every API
 // route module (including this one, transitively) just to inspect its
@@ -24,7 +24,7 @@ const SCHEMA_VERSION = 18;
 // first used means the build only needs a real DATABASE_URL when a request
 // actually runs.
 function getSql(): SqlClient {
-  if (!globalThis.__mapple_sql__) {
+  if (!globalThis.__maple_sql__) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
       throw new Error(
@@ -32,9 +32,9 @@ function getSql(): SqlClient {
           "(the pooled connection string from your Neon project). Locally, put it in .env.local."
       );
     }
-    globalThis.__mapple_sql__ = neon(connectionString);
+    globalThis.__maple_sql__ = neon(connectionString);
   }
-  return globalThis.__mapple_sql__;
+  return globalThis.__maple_sql__;
 }
 
 export const sql: SqlClient = new Proxy({} as SqlClient, {
@@ -74,7 +74,7 @@ async function runMigration() {
   await sql.query(`
     CREATE TABLE IF NOT EXISTS settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
-      resort_name TEXT NOT NULL DEFAULT 'Mapple View Resort',
+      resort_name TEXT NOT NULL DEFAULT 'Maple View Resort',
       tagline TEXT NOT NULL DEFAULT 'Your Mountain Escape Awaits',
       description TEXT NOT NULL DEFAULT '',
       address TEXT NOT NULL DEFAULT '',
@@ -193,19 +193,19 @@ async function runMigration() {
      VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      ON CONFLICT (id) DO NOTHING`,
     [
-      "Mapple View Resort",
+      "Maple View Resort",
       "Your Mountain Escape Awaits",
-      "Nestled in Lovedale, on the quiet edge of Ooty, Mapple View Resort offers a peaceful retreat amid the Nilgiri hills, with breathtaking views, comfortable rooms, and warm hospitality.",
+      "Nestled in Lovedale, on the quiet edge of Ooty, Maple View Resort offers a peaceful retreat amid the Nilgiri hills, with breathtaking views, comfortable rooms, and warm hospitality.",
       RESORT_LOCATION.address,
       "+91 98765 43210",
       "info@mapleviewresort.com",
       "",
       "",
-      "Mapple View Resort",
+      "Maple View Resort",
       "",
-      "Mapple View Resort sits in Lovedale, a quiet, wooded locality on the outskirts of Ooty in Tamil Nadu's Nilgiri hills, home to the historic Lawrence School and some of the region's most peaceful, untouched scenery.\n\nAt over 2,200 metres above sea level, the air here stays cool and fresh through the year, wrapped in eucalyptus and shola forest, tea gardens, and rolling grasslands. It is a landscape built for slowing down: misty mornings, long walks, and evenings by the fire.\n\nOur rooms are simple and comfortable by design, so the views outside your window do the talking. Whether you are here to explore the Nilgiris or simply to rest, we look after the details so you do not have to.",
-      "Set back from Ooty's busier lanes, Mapple View is a quiet base among the hills of Lovedale — close enough to reach everything worth seeing, far enough to hear very little besides wind in the eucalyptus.",
-      "Mapple View Resort was built around one idea: that a mountain stay should feel unhurried. Simple, comfortable rooms; a quiet hillside setting; and the kind of attentive, low-key hospitality that lets the Nilgiris do most of the talking.",
+      "Maple View Resort sits in Lovedale, a quiet, wooded locality on the outskirts of Ooty in Tamil Nadu's Nilgiri hills, home to the historic Lawrence School and some of the region's most peaceful, untouched scenery.\n\nAt over 2,200 metres above sea level, the air here stays cool and fresh through the year, wrapped in eucalyptus and shola forest, tea gardens, and rolling grasslands. It is a landscape built for slowing down: misty mornings, long walks, and evenings by the fire.\n\nOur rooms are simple and comfortable by design, so the views outside your window do the talking. Whether you are here to explore the Nilgiris or simply to rest, we look after the details so you do not have to.",
+      "Set back from Ooty's busier lanes, Maple View is a quiet base among the hills of Lovedale — close enough to reach everything worth seeing, far enough to hear very little besides wind in the eucalyptus.",
+      "Maple View Resort was built around one idea: that a mountain stay should feel unhurried. Simple, comfortable rooms; a quiet hillside setting; and the kind of attentive, low-key hospitality that lets the Nilgiris do most of the talking.",
     ]
   );
 
@@ -220,7 +220,7 @@ async function runMigration() {
     );
     if (!process.env.ADMIN_PASSWORD) {
       console.warn(
-        `\n[Mapple View Resort] No ADMIN_PASSWORD set. Created default admin user "${username}" / "${password}". Please change this immediately in Admin > Settings or via env vars.\n`
+        `\n[Maple View Resort] No ADMIN_PASSWORD set. Created default admin user "${username}" / "${password}". Please change this immediately in Admin > Settings or via env vars.\n`
       );
     }
   }
@@ -520,7 +520,7 @@ async function runMigration() {
          ELSE 'deluxe-queen-suite'
        END,
        summary = 'Spacious ground-floor suite with two double beds and a private balcony overlooking the Nilgiris.',
-       description = 'Wake up to beautiful mountain views of the Nilgiris! Located on the ground floor, this spacious room features two comfortable double beds and a private balcony overlooking the mountains. Guests can relax on the balcony, enjoy the fresh mountain air and experience beautiful sunrise views with a cup of tea.\n\nIdeal for families and small groups, the room comfortably accommodates up to 4 adults, offering a peaceful and relaxing stay at Mapple View Resort, Lovedale, Ooty.',
+       description = 'Wake up to beautiful mountain views of the Nilgiris! Located on the ground floor, this spacious room features two comfortable double beds and a private balcony overlooking the mountains. Guests can relax on the balcony, enjoy the fresh mountain air and experience beautiful sunrise views with a cup of tea.\n\nIdeal for families and small groups, the room comfortably accommodates up to 4 adults, offering a peaceful and relaxing stay at Maple View Resort, Lovedale, Ooty.',
        price_per_night = 2999,
        weekend_price_per_night = 3500,
        max_guests = 4,
@@ -762,23 +762,46 @@ async function runMigration() {
          OR address ILIKE '%Uttarakhand%'
          OR address ILIKE '%Hill Road%'
          OR address = 'Mapple View Resort, Lovedale, Ooty (Udhagamandalam), Nilgiris District, Tamil Nadu, India'
+         OR address = 'Maple View Resort, Lovedale, Ooty (Udhagamandalam), Nilgiris District, Tamil Nadu, India'
        )`,
     [RESORT_LOCATION.address]
+  );
+
+  // The resort is "Maple View" — earlier seeds/rows stored the "Mapple"
+  // misspelling across settings and room copy. replace() is a no-op on
+  // already-correct text, so this stays idempotent.
+  await sql.query(
+    `UPDATE settings SET
+       resort_name    = replace(resort_name,    'Mapple', 'Maple'),
+       tagline        = replace(tagline,        'Mapple', 'Maple'),
+       description    = replace(description,    'Mapple', 'Maple'),
+       about_content  = replace(about_content,  'Mapple', 'Maple'),
+       escape_intro   = replace(escape_intro,   'Mapple', 'Maple'),
+       brand_story    = replace(brand_story,    'Mapple', 'Maple'),
+       testimonials   = replace(testimonials,   'Mapple', 'Maple'),
+       upi_payee_name = replace(upi_payee_name, 'Mapple', 'Maple')
+     WHERE id = 1`
+  );
+  await sql.query(
+    `UPDATE rooms SET
+       name        = replace(name,        'Mapple', 'Maple'),
+       summary     = replace(summary,     'Mapple', 'Maple'),
+       description = replace(description, 'Mapple', 'Maple')`
   );
 
   await setSchemaVersion(SCHEMA_VERSION);
 }
 
 export function ensureMigrated(): Promise<void> {
-  if (!globalThis.__mapple_migrated__) {
-    globalThis.__mapple_migrated__ = (async () => {
+  if (!globalThis.__maple_migrated__) {
+    globalThis.__maple_migrated__ = (async () => {
       const version = await getSchemaVersion();
       if (version >= SCHEMA_VERSION) return;
       await runMigration();
     })().catch((err) => {
-      globalThis.__mapple_migrated__ = undefined;
+      globalThis.__maple_migrated__ = undefined;
       throw err;
     });
   }
-  return globalThis.__mapple_migrated__;
+  return globalThis.__maple_migrated__;
 }

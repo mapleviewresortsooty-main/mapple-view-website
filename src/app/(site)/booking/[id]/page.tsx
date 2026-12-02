@@ -6,7 +6,7 @@ import { buildUpiQrDataUrl, buildUpiUri } from "@/lib/upi";
 import { formatInr, formatDate } from "@/lib/format";
 import ConfirmPanel from "@/components/site/ConfirmPanel";
 
-export const metadata: Metadata = { title: "Complete Your Booking | Mapple View Resort" };
+export const metadata: Metadata = { title: "Complete Your Booking | Maple View Resort" };
 
 export default async function BookingPaymentPage({
   params,

@@ -46,7 +46,7 @@ function LoginFormInner() {
           Admin Login
         </h1>
         <p className="mt-1 text-sm text-ink/60">
-          Mapple View Resort management panel
+          Maple View Resort management panel
         </p>
 
         <div className="mt-6">

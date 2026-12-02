@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   const csv =
     [header, ...rows].map((row) => row.map(csvField).join(",")).join("\r\n") + "\r\n";
 
-  const filenameParts = ["mapple-view-billing", from || "all", to || "all"];
+  const filenameParts = ["maple-view-billing", from || "all", to || "all"];
   const filename = `${filenameParts.join("_")}.csv`;
 
   return new NextResponse(csv, {

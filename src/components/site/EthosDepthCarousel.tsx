@@ -3,8 +3,8 @@
 import DepthCarousel from "@/components/site/DepthCarousel";
 
 const alts = [
-  "Morning mist over the hills near Mapple View",
-  "A warm, quiet corner at Mapple View",
+  "Morning mist over the hills near Maple View",
+  "A warm, quiet corner at Maple View",
   "Morning light over the tea ridge",
   "The estate from the driveway",
 ];
@@ -12,7 +12,7 @@ const alts = [
 export default function EthosDepthCarousel({ images }: { images: string[] }) {
   const items = images.map((image, i) => ({
     image,
-    alt: alts[i] ?? "Mapple View Resort",
+    alt: alts[i] ?? "Maple View Resort",
   }));
   return (
     <div className="relative h-[300px] w-full sm:h-[420px]">
