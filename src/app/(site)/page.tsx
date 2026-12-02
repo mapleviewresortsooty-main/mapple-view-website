@@ -65,15 +65,15 @@ export default async function HomePage() {
     { q: "Is Wi-Fi available?", a: "Yes, complimentary Wi-Fi is available throughout the resort." },
     {
       q: "Is parking available?",
-      a: "Please contact us directly to confirm parking arrangements ahead of your visit.",
+      a: "Yes, free on-site parking is available for guests.",
     },
     {
       q: "Is breakfast included?",
-      a: "This can vary by room and season — please check with us at the time of booking.",
+      a: "Breakfast is not served at the resort, but there are cafés and restaurants a short drive away in Ooty.",
     },
     {
       q: "Do you allow pets?",
-      a: "Please contact us before booking to confirm our current pet policy.",
+      a: "Yes, pets are welcome — just let us know when booking so we can be ready for them.",
     },
     {
       q: "Are children welcome?",
